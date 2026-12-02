@@ -1,12 +1,13 @@
 package br.unicamp.ic.mc322.strategy;
 
+import br.unicamp.ic.mc322.model.Medico;
+
 /**
- * Interface base para o padrão Strategy. Implementações específicas de
- * estratégias devem herdar desta interface ou de interfaces derivadas que
- * definam contratos mais específicos. ex: BuscaPorEspecialista, BuscaPorExame,
- * BuscaPorDisponibilidade
+ * Critério de busca de médicos (Strategy). 
+ * O BuscaService só conhece esta interface, então um critério novo 
+ * não exige mudar o serviço.
  */
 public interface BuscaStrategy {
 
-    void buscar();
+    boolean corresponde(Medico medico);
 }
