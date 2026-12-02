@@ -3,6 +3,7 @@ build/
 data/
 !gradle/wrapper/gradle-wrapper.jar
 .vscode/
+bin/
 *.bak
 *.swp
 *~
