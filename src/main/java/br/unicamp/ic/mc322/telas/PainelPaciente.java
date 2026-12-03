@@ -202,7 +202,14 @@ public class PainelPaciente {
             mensagem.setText("Selecione uma data no calendário.");
             return;
         }
-        List<LocalDateTime> horarios = Navegacao.agendaService().listarHorariosDisponiveis(medico, dia);
+        List<LocalDateTime> horarios;
+        try {
+            horarios = Navegacao.agendaService().listarHorariosDisponiveis(medico, dia);
+        } catch (RuntimeException ex) {
+            mensagem.setStyle("-fx-text-fill: #b00020;");
+            mensagem.setText(ex.getMessage());
+            return;
+        }
         horariosDisponiveis.getChildren().add(titulo(
                 "Horários de " + texto(medico.getNome()) + " em " + dia.format(FORMATO_DIA)));
         if (horarios.isEmpty()) {
@@ -239,16 +246,24 @@ public class PainelPaciente {
         }
     }
 
-    private void atualizarAgendamentos() {
-        Paciente atual = Navegacao.pacienteService().buscarPorId(paciente.getId());
-        if (atual != null) {
-            paciente = atual;
-        }
-
+        private void atualizarAgendamentos() {
         proximos.getChildren().clear();
         historico.getChildren().clear();
 
-        List<Agendamento> listaProximos = Navegacao.agendamentoService().listarProximosAgendamentos(paciente);
+        List<Agendamento> listaProximos;
+        List<Agendamento> listaHistorico;
+        try {
+            Paciente atual = Navegacao.pacienteService().buscarPorId(paciente.getId());
+            if (atual != null) {
+                paciente = atual;
+            }
+            listaProximos = Navegacao.agendamentoService().listarProximosAgendamentos(paciente);
+            listaHistorico = Navegacao.pacienteService().listarHistorico(paciente);
+        } catch (RuntimeException ex) {
+            proximos.getChildren().add(new Label("Não foi possível carregar os agendamentos: " + ex.getMessage()));
+            return;
+        }
+
         if (listaProximos.isEmpty()) {
             proximos.getChildren().add(new Label("Nenhum agendamento próximo."));
         }
@@ -256,7 +271,6 @@ public class PainelPaciente {
             proximos.getChildren().add(itemAgendamento(agendamento));
         }
 
-        List<Agendamento> listaHistorico = Navegacao.pacienteService().listarHistorico(paciente);
         if (listaHistorico.isEmpty()) {
             historico.getChildren().add(new Label("Nenhum atendimento no histórico."));
         }

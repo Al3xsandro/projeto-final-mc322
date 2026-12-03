@@ -3,6 +3,7 @@ package br.unicamp.ic.mc322.telas;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 
 import br.unicamp.ic.mc322.model.Agendamento;
@@ -66,7 +67,12 @@ public class PainelMedico {
 
         Label erro = erro();
         VBox horarios = new VBox(6);
-        List<HorarioDisponivel> lista = Navegacao.agendaService().listarHorariosDisponiveis(medico);
+                List<HorarioDisponivel> lista = new ArrayList<>();
+        try {
+            lista = Navegacao.agendaService().listarHorariosDisponiveis(medico);
+        } catch (RuntimeException ex) {
+            erro.setText(ex.getMessage());
+        }
         if (lista.isEmpty()) {
             horarios.getChildren().add(new Label("Nenhum horário cadastrado."));
         }
@@ -135,7 +141,12 @@ public class PainelMedico {
         VBox lista = new VBox(8);
         Label erro = erro();
 
-        List<Agendamento> pendencias = Navegacao.agendamentoService().listarSolicitacoesPendentes(medico);
+                List<Agendamento> pendencias = new ArrayList<>();
+        try {
+            pendencias = Navegacao.agendamentoService().listarSolicitacoesPendentes(medico);
+        } catch (RuntimeException ex) {
+            erro.setText(ex.getMessage());
+        }
         if (pendencias.isEmpty()) {
             lista.getChildren().add(new Label("Nenhuma solicitação pendente."));
         }
@@ -182,13 +193,16 @@ public class PainelMedico {
     }
 
     private void recarregar() {
-        Medico atual = Navegacao.medicoService().buscarPorId(medico.getId());
-        Navegacao.irPara(new PainelMedico(atual != null ? atual : medico).criar());
+        Navegacao.irPara(new PainelMedico(medicoAtual()).criar());
     }
 
     private Medico medicoAtual() {
-        Medico atual = Navegacao.medicoService().buscarPorId(medico.getId());
-        return atual != null ? atual : medico;
+        try {
+            Medico atual = Navegacao.medicoService().buscarPorId(medico.getId());
+            return atual != null ? atual : medico;
+        } catch (RuntimeException ex) {
+            return medico;
+        }
     }
 
     private static String descrever(HorarioDisponivel horario) {
