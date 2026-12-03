@@ -1,5 +1,7 @@
 package br.unicamp.ic.mc322.telas;
 
+import br.unicamp.ic.mc322.service.GerenciamentoService;
+import br.unicamp.ic.mc322.service.ReceitaService;
 import br.unicamp.ic.mc322.service.AgendamentoService;
 import br.unicamp.ic.mc322.service.AgendaService;
 import br.unicamp.ic.mc322.service.AuthService;
@@ -20,6 +22,8 @@ public final class Navegacao {
     private static final PacienteService PACIENTE = new PacienteService();
     private static final AgendaService AGENDA = new AgendaService();
     private static final AgendamentoService AGENDAMENTO = new AgendamentoService();
+    private static final ReceitaService RECEITA = new ReceitaService();
+    private static final GerenciamentoService GERENCIAMENTO = new GerenciamentoService();
 
     private Navegacao() {
     }
@@ -57,5 +61,13 @@ public final class Navegacao {
 
     public static AgendamentoService agendamentoService() {
         return AGENDAMENTO;
+    }
+    
+    public static ReceitaService receitaService() {
+        return RECEITA;
+    }
+
+    public static GerenciamentoService gerenciamento() {
+        return GERENCIAMENTO;
     }
 }

@@ -4,12 +4,14 @@ import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.ArrayList;
 
 import br.unicamp.ic.mc322.model.Agendamento;
 import br.unicamp.ic.mc322.model.HorarioDisponivel;
 import br.unicamp.ic.mc322.model.Medico;
 import br.unicamp.ic.mc322.model.enums.StatusAgendamento;
 import br.unicamp.ic.mc322.model.enums.TipoAgendamento;
+import br.unicamp.ic.mc322.model.Medicamento;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -28,6 +30,9 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.CheckBox;
 
 public class PainelMedico {
 
@@ -69,7 +74,10 @@ public class PainelMedico {
         Button editar = new Button("Editar perfil");
         editar.setOnAction(e -> editarPerfil());
 
-        VBox cabecalho = new VBox(4, nome, dados, biografia, editar);
+        Button excluir = new Button("Excluir conta");
+        excluir.setOnAction(e -> excluirConta());
+
+        VBox cabecalho = new VBox(4, nome, dados, biografia, new HBox(8, editar, excluir));
         cabecalho.setPadding(new Insets(18, 24, 18, 24));
         cabecalho.setStyle("-fx-background-color: #1f6feb;");
         return cabecalho;
@@ -121,6 +129,107 @@ public class PainelMedico {
         if (dialogo.showAndWait().filter(botao -> botao == ButtonType.OK).isPresent()) {
             recarregar();
         }
+    }
+
+        private void excluirConta() {
+        Alert alerta = new Alert(Alert.AlertType.CONFIRMATION,
+            "Excluir sua conta? Seus agendamentos e receitas também serão apagados.",
+            ButtonType.OK, ButtonType.CANCEL);
+        
+        alerta.setTitle("Excluir conta");
+        alerta.setHeaderText(null);
+        
+        if (alerta.showAndWait().filter(botao -> botao == ButtonType.OK).isEmpty()) {
+            return;
+        }
+        try {
+            Navegacao.medicoService().excluir(medico.getId());
+            Navegacao.irPara(new TelaInicial().criar());
+        } catch (RuntimeException ex) {
+            new Alert(Alert.AlertType.ERROR, ex.getMessage(), ButtonType.OK).showAndWait();
+        }
+    }
+
+    private void concluirComReceita(Agendamento agendamento) {
+        List<Medicamento> medicamentos = new ArrayList<>();
+
+        TextField nome = new TextField();
+        nome.setPromptText("Nome do remédio");
+        TextField instrucoes = new TextField();
+        instrucoes.setPromptText("Instruções de uso (opcional)");
+        CheckBox sus = new CheckBox("Disponível no SUS");
+        VBox lista = new VBox(4);
+        ScrollPane rolagem = new ScrollPane(lista);
+        rolagem.setFitToWidth(true);
+        rolagem.setPrefHeight(120);
+        rolagem.setMinHeight(120);
+        Label erro = erro();
+
+        Button adicionar = new Button("Adicionar remédio");
+        adicionar.setOnAction(e -> {
+            if (nome.getText().isBlank()) {
+                erro.setText("Informe o nome do remédio.");
+                return;
+            }
+            medicamentos.add(new Medicamento(nome.getText().trim(), instrucoes.getText().trim(), sus.isSelected()));
+            nome.clear();
+            instrucoes.clear();
+            sus.setSelected(false);
+            erro.setText("");
+            mostrarMedicamentos(lista, medicamentos);
+        });
+
+        VBox formulario = new VBox(8,
+            new Label("Receita: adicione os remédios prescritos (opcional)"),
+            nome, instrucoes, sus, adicionar, rolagem, erro);
+        formulario.setPadding(new Insets(16));
+        formulario.setPrefWidth(420);
+
+        ButtonType confirmar = new ButtonType("Concluir", ButtonBar.ButtonData.OK_DONE);
+        Dialog<ButtonType> dialogo = new Dialog<>();
+        dialogo.setTitle("Concluir atendimento");
+        dialogo.setResizable(true);
+        dialogo.getDialogPane().setContent(formulario);
+        dialogo.getDialogPane().getButtonTypes().addAll(confirmar, ButtonType.CANCEL);
+
+        Button ok = (Button) dialogo.getDialogPane().lookupButton(confirmar);
+        ok.addEventFilter(ActionEvent.ACTION, evento -> {
+            try {
+                if (!nome.getText().isBlank()) {
+                    throw new IllegalArgumentException("Clique em \"Adicionar remédio\" ou limpe o campo do nome.");
+                }
+                Navegacao.agendamentoService().registrarRealizacao(agendamento.getId(), medicamentos);
+            } catch (RuntimeException ex) {
+                erro.setText(ex.getMessage());
+                evento.consume();
+            }
+        });
+
+        if (dialogo.showAndWait().filter(botao -> botao == confirmar).isPresent()) {
+            recarregar();
+        }
+    }
+
+    private static void mostrarMedicamentos(VBox lista, List<Medicamento> medicamentos) {
+        lista.getChildren().clear();
+        for (Medicamento medicamento : medicamentos) {
+            Label descricao = new Label(descrever(medicamento));
+            descricao.setWrapText(true);
+            Button remover = new Button("Remover");
+            remover.setOnAction(e -> {
+                medicamentos.remove(medicamento);
+                mostrarMedicamentos(lista, medicamentos);
+            });
+            HBox linha = new HBox(8, descricao, remover);
+            linha.setAlignment(Pos.CENTER_LEFT);
+            lista.getChildren().add(linha);
+        }
+    }
+
+    private static String descrever(Medicamento medicamento) {
+        String instrucoes = medicamento.getInstrucoes() == null || medicamento.getInstrucoes().isBlank()
+                ? "" : " - " + medicamento.getInstrucoes();
+        return medicamento.getNome() + instrucoes + (medicamento.estaDisponivelNoSus() ? " (SUS)" : "");
     }
 
     private VBox colunaAgenda() {
@@ -224,7 +333,9 @@ public class PainelMedico {
         }
         for (Agendamento agendamento : confirmados) {
             
-            Button concluir = botaoAcao("Concluir", erro, () -> Navegacao.agendamentoService().registrarRealizacao(agendamento.getId()));
+            Button concluir = new Button("Concluir");
+            concluir.setOnAction(e -> concluirComReceita(agendamento));
+
             Button cancelar = botaoAcao("Cancelar", erro, () -> Navegacao.agendamentoService().cancelarPeloMedico(agendamento.getId()));
             
             secao.getChildren().add(cartao(agendamento, false, concluir, cancelar));

@@ -11,6 +11,7 @@ import java.util.UUID;
 import br.unicamp.ic.mc322.exception.AgendamentoException;
 import br.unicamp.ic.mc322.model.Agendamento;
 import br.unicamp.ic.mc322.model.Exame;
+import br.unicamp.ic.mc322.model.Medicamento;
 import br.unicamp.ic.mc322.model.Medico;
 import br.unicamp.ic.mc322.model.Paciente;
 import br.unicamp.ic.mc322.model.enums.StatusAgendamento;
@@ -26,6 +27,7 @@ public class AgendamentoService {
     private final MedicoRepository medicoRepository = new MedicoRepository();
     private final AgendaService agendaService = new AgendaService();
     private final PacienteRepository pacienteRepository = new PacienteRepository();
+    private final ReceitaService receitaService = new ReceitaService();
 
     public AgendamentoService() {
     }
@@ -66,7 +68,19 @@ public class AgendamentoService {
     }
 
     public void registrarRealizacao(String id) {
+        registrarRealizacao(id, null);
+    }
+
+    public void registrarRealizacao(String id, List<Medicamento> medicamentos) {
+        if (medicamentos != null) {
+            for (Medicamento medicamento : medicamentos) {
+                if (medicamento.getNome() == null || medicamento.getNome().isBlank()) {
+                    throw new AgendamentoException("Informe o nome de todos os medicamentos.");
+                }
+            }
+        }
         alterarStatus(id, StatusAgendamento.REALIZADO, StatusAgendamento.CONFIRMADO);
+        receitaService.emitir(id, medicamentos);
     }
 
     public List<Agendamento> listarSolicitacoesPendentes(Medico medico) {
