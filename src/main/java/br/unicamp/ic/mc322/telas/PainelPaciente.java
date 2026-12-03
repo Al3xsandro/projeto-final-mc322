@@ -5,6 +5,7 @@ import br.unicamp.ic.mc322.model.Atendimento;
 import br.unicamp.ic.mc322.model.Exame;
 import br.unicamp.ic.mc322.model.Medico;
 import br.unicamp.ic.mc322.model.Paciente;
+import br.unicamp.ic.mc322.model.enums.StatusAgendamento;
 import br.unicamp.ic.mc322.model.enums.TipoAgendamento;
 import br.unicamp.ic.mc322.strategy.BuscaPorDisponibilidade;
 import br.unicamp.ic.mc322.strategy.BuscaPorEspecialidade;
@@ -278,12 +279,26 @@ public class PainelPaciente {
         return null;
     }
 
-    private static Label itemAgendamento(Agendamento agendamento) {
+    private VBox itemAgendamento(Agendamento agendamento) {
         Label item = new Label(descrever(agendamento));
         item.setWrapText(true);
-        item.setPadding(new Insets(6));
-        item.setStyle("-fx-background-color: white; -fx-background-radius: 6;");
-        return item;
+        VBox caixa = new VBox(6, item);
+        if (agendamento.getStatus() == StatusAgendamento.CONFIRMADO) {
+            Button cancelar = new Button("Cancelar");
+            cancelar.setOnAction(e -> {
+                try {
+                    Navegacao.agendamentoService().cancelarPeloPaciente(agendamento.getId());
+                    atualizarAgendamentos();
+                } catch (RuntimeException ex) {
+                    mensagem.setStyle("-fx-text-fill: #b00020;");
+                    mensagem.setText(ex.getMessage());
+                }
+            });
+            caixa.getChildren().add(new HBox(8, cancelar));
+        }
+        caixa.setPadding(new Insets(8));
+        caixa.setStyle("-fx-background-color: white; -fx-background-radius: 6;");
+        return caixa;
     }
 
     private static String descrever(Agendamento agendamento) {

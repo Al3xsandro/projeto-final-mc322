@@ -167,7 +167,33 @@ public class PainelMedico {
             lista.getChildren().add(item);
         }
 
-        VBox coluna = new VBox(10, titulo, lista, erro);
+        Label tituloConfirmados = titulo("Próximos atendimentos");
+        VBox confirmados = new VBox(8);
+
+        List<Agendamento> listaConfirmados = Navegacao.agendamentoService().listarAgendamentosConfirmados(medico);
+        if (listaConfirmados.isEmpty()) {
+            confirmados.getChildren().add(new Label("Nenhum agendamento confirmado."));
+        }
+        for (Agendamento agendamento : listaConfirmados) {
+            Label descricao = new Label(descrever(agendamento));
+            descricao.setWrapText(true);
+            Button cancelar = new Button("Cancelar");
+            cancelar.setOnAction(e -> {
+                try {
+                    Navegacao.agendamentoService().cancelarPeloMedico(agendamento.getId());
+                    recarregar();
+                } catch (RuntimeException ex) {
+                    erro.setText(ex.getMessage());
+                }
+            });
+
+            VBox item = new VBox(6, descricao, new HBox(8, cancelar));
+            item.setPadding(new Insets(8));
+            item.setStyle("-fx-background-color: white; -fx-background-radius: 6;");
+            confirmados.getChildren().add(item);
+        }
+
+        VBox coluna = new VBox(10, titulo, lista, erro, tituloConfirmados, confirmados);
         coluna.setPrefWidth(440);
         return coluna;
     }
