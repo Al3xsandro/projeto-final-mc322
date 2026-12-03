@@ -17,6 +17,9 @@ import br.unicamp.ic.mc322.model.enums.TipoAgendamento;
 import br.unicamp.ic.mc322.persistence.AgendamentoRepository;
 import br.unicamp.ic.mc322.persistence.MedicoRepository;
 import br.unicamp.ic.mc322.persistence.PacienteRepository;
+import br.unicamp.ic.mc322.strategy.CancelamentoPeloMedico;
+import br.unicamp.ic.mc322.strategy.CancelamentoPeloPaciente;
+import br.unicamp.ic.mc322.strategy.RegraCancelamento;
 import br.unicamp.ic.mc322.exception.HorarioIndisponivelException;
 
 public class AgendamentoService {
@@ -46,11 +49,11 @@ public class AgendamentoService {
     }
 
     public void cancelarPeloMedico(String id) {
-        alterarStatus(id, StatusAgendamento.CANCELADO);
+        cancelar(id, new CancelamentoPeloMedico());
     }
 
     public void cancelarPeloPaciente(String id) {
-        alterarStatus(id, StatusAgendamento.CANCELADO);
+        cancelar(id, new CancelamentoPeloPaciente());
     }
 
     public void registrarRealizacao(String id) {
@@ -130,6 +133,19 @@ public class AgendamentoService {
         agendamentos.add(agendamento);
         agendamentoRepository.salvar(agendamentos);
         return agendamento;
+    }
+
+    private void cancelar(String id, RegraCancelamento regra) {
+        List<Agendamento> agendamentos = carregarTodos();
+        for (Agendamento agendamento : agendamentos) {
+            if (Objects.equals(agendamento.getId(), id)) {
+                regra.validar(agendamento);
+                agendamento.setStatus(StatusAgendamento.CANCELADO);
+                agendamentoRepository.salvar(agendamentos);
+                return;
+            }
+        }
+        throw new AgendamentoException("Agendamento não encontrado.");
     }
 
     private void alterarStatus(String id, StatusAgendamento novoStatus) {

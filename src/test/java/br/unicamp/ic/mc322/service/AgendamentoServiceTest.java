@@ -2,6 +2,7 @@ package br.unicamp.ic.mc322.service;
 
 import br.unicamp.ic.mc322.TesteComDados;
 import br.unicamp.ic.mc322.exception.AgendamentoException;
+import br.unicamp.ic.mc322.exception.CancelamentoForaDoPrazoException;
 import br.unicamp.ic.mc322.exception.HorarioIndisponivelException;
 import br.unicamp.ic.mc322.model.Agendamento;
 import br.unicamp.ic.mc322.model.HorarioDisponivel;
@@ -74,7 +75,7 @@ class AgendamentoServiceTest extends TesteComDados {
 
     @Test
     void cancelaAgendamentoPeloPaciente() {
-        Agendamento agendamento = agendamentoService.solicitarConsulta(paciente, medico, amanha());
+        Agendamento agendamento = agendamentoService.solicitarConsulta(paciente, medico, amanha().plusWeeks(1));
 
         agendamentoService.cancelarPeloPaciente(agendamento.getId());
 
@@ -112,6 +113,18 @@ class AgendamentoServiceTest extends TesteComDados {
 
         assertThrows(HorarioIndisponivelException.class, marcarAsDezDaNoite);
     }
+
+    @Test
+    void naoCancelaPeloPacienteComMenosDe24Horas() {
+        LocalDateTime hoje = LocalDateTime.now().withMinute(0).withSecond(0).withNano(0).plusHours(1);
+        new AgendaService().adicionarHorarioDisponivel(medico, new HorarioDisponivel(
+                null, hoje.getDayOfWeek(), hoje.toLocalTime(), hoje.toLocalTime().plusMinutes(30), true));
+        Agendamento agendamento = agendamentoService.solicitarConsulta(paciente, medico, hoje);
+
+        assertThrows(CancelamentoForaDoPrazoException.class,
+                () -> agendamentoService.cancelarPeloPaciente(agendamento.getId()));
+    }
+
     @Test
     void rejeitaAgendamentoSemData() {
         assertThrows(AgendamentoException.class,
