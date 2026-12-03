@@ -2,6 +2,7 @@ package br.unicamp.ic.mc322.service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -34,27 +35,38 @@ public class AgendamentoService {
     }
 
     public Agendamento solicitarExame(Paciente paciente, Medico medico, Exame exame, LocalDateTime dataHora) {
+        if (exame == null) {
+            throw new AgendamentoException("Selecione o exame.");
+        }
+        if (medico != null && !oferece(medico, exame)) {
+            throw new AgendamentoException("Este médico não oferece o exame solicitado.");
+        }
         return solicitar(paciente, medico, TipoAgendamento.EXAME, exame, dataHora);
     }
 
     public void confirmarAgendamento(String id) {
-        alterarStatus(id, StatusAgendamento.CONFIRMADO);
+        alterarStatus(id, StatusAgendamento.CONFIRMADO, StatusAgendamento.SOLICITADO);
     }
 
     public void recusarAgendamento(String id) {
-        alterarStatus(id, StatusAgendamento.RECUSADO);
+        alterarStatus(id, StatusAgendamento.RECUSADO, StatusAgendamento.SOLICITADO);
+    }
+
+    // Desfaz uma recusa possivelmente feita por engano e o agendamento fica pendente
+    public void reabrirAgendamento(String id) {
+        alterarStatus(id, StatusAgendamento.SOLICITADO, StatusAgendamento.RECUSADO);
     }
 
     public void cancelarPeloMedico(String id) {
-        alterarStatus(id, StatusAgendamento.CANCELADO);
+        alterarStatus(id, StatusAgendamento.CANCELADO, StatusAgendamento.SOLICITADO, StatusAgendamento.CONFIRMADO);
     }
 
     public void cancelarPeloPaciente(String id) {
-        alterarStatus(id, StatusAgendamento.CANCELADO);
+        alterarStatus(id, StatusAgendamento.CANCELADO, StatusAgendamento.SOLICITADO, StatusAgendamento.CONFIRMADO);
     }
 
     public void registrarRealizacao(String id) {
-        alterarStatus(id, StatusAgendamento.REALIZADO);
+        alterarStatus(id, StatusAgendamento.REALIZADO, StatusAgendamento.CONFIRMADO);
     }
 
     public List<Agendamento> listarSolicitacoesPendentes(Medico medico) {
@@ -62,14 +74,14 @@ public class AgendamentoService {
         if (medico == null) {
             return pendencias;
         }
+
         for (Agendamento agendamento : carregarTodos()) {
-            if (Objects.equals(agendamento.getMedico().getId(), medico.getId())
-                    && agendamento.getStatus() == StatusAgendamento.SOLICITADO) {
+            if (Objects.equals(agendamento.getMedico().getId(), medico.getId()) && agendamento.getStatus() == StatusAgendamento.SOLICITADO) {
                 pendencias.add(agendamento);
             }
         }
-        pendencias.sort(Comparator.comparing(Agendamento::getDataSolicitacao,
-                Comparator.nullsLast(Comparator.naturalOrder())));
+
+        pendencias.sort(Comparator.comparing(Agendamento::getDataSolicitacao, Comparator.nullsLast(Comparator.naturalOrder())));
         return pendencias;
     }
 
@@ -79,22 +91,21 @@ public class AgendamentoService {
             return proximos;
         }
         for (Agendamento agendamento : carregarTodos()) {
-            if (Objects.equals(agendamento.getPaciente().getId(), paciente.getId())
-                    && (agendamento.getStatus() == StatusAgendamento.SOLICITADO
-                    || agendamento.getStatus() == StatusAgendamento.CONFIRMADO)) {
+            if (Objects.equals(agendamento.getPaciente().getId(), paciente.getId()) && (agendamento.getStatus() == StatusAgendamento.SOLICITADO || agendamento.getStatus() == StatusAgendamento.CONFIRMADO)) {
                 proximos.add(agendamento);
             }
         }
-        proximos.sort(Comparator.comparing(Agendamento::getDataHora,
-                Comparator.nullsLast(Comparator.naturalOrder())));
+        
+        proximos.sort(Comparator.comparing(Agendamento::getDataHora, Comparator.nullsLast(Comparator.naturalOrder())));
         return proximos;
     }
 
-    private Agendamento solicitar(Paciente paciente, Medico medico, TipoAgendamento tipo,
-            Exame exame, LocalDateTime dataHora) {
+    private Agendamento solicitar(Paciente paciente, Medico medico, TipoAgendamento tipo, Exame exame, LocalDateTime dataHora) {
+        
         if (paciente == null || medico == null || dataHora == null) {
             throw new AgendamentoException("Dados do agendamento incompletos.");
         }
+        
         // Reaproveita a mesma regra que a tela usa para mostrar os horários livres, que é:
         // Dentro da agenda medica vejo se tem ou não agendamento ativo.
         List<LocalDateTime> livres = agendaService.listarHorariosDisponiveis(medico, dataHora.toLocalDate());
@@ -102,30 +113,69 @@ public class AgendamentoService {
             throw new HorarioIndisponivelException("Este horário não está disponível para o médico.");
         }
         Agendamento agendamento = new Agendamento(
-                UUID.randomUUID().toString(),
-                paciente,
-                medico,
-                tipo,
-                exame,
-                dataHora,
-                StatusAgendamento.SOLICITADO,
-                LocalDateTime.now());
+            UUID.randomUUID().toString(),
+            paciente,
+            medico,
+            tipo,
+            exame,
+            dataHora,
+            StatusAgendamento.SOLICITADO,
+            LocalDateTime.now());
         List<Agendamento> agendamentos = carregarTodos();
         agendamentos.add(agendamento);
         agendamentoRepository.salvar(agendamentos);
+        
         return agendamento;
     }
 
-    private void alterarStatus(String id, StatusAgendamento novoStatus) {
+    // Muda o status só se o atual estiver entre os permitidos para essa transição
+    private void alterarStatus(String id, StatusAgendamento novoStatus, StatusAgendamento... permitidos) {
         List<Agendamento> agendamentos = carregarTodos();
+        
         for (Agendamento agendamento : agendamentos) {
             if (Objects.equals(agendamento.getId(), id)) {
+                if (!Arrays.asList(permitidos).contains(agendamento.getStatus())) {
+                    throw new AgendamentoException("Não é possível mudar o agendamento de " + agendamento.getStatus() + " para " + novoStatus + ".");
+                }
+                if (novoStatus == StatusAgendamento.SOLICITADO && horarioTomado(agendamentos, agendamento)) {
+                    throw new HorarioIndisponivelException("Outro agendamento já ocupou este horário.");
+                }
+                
                 agendamento.setStatus(novoStatus);
                 agendamentoRepository.salvar(agendamentos);
+                
                 return;
             }
         }
+        
         throw new AgendamentoException("Agendamento não encontrado.");
+    }
+
+    private static boolean horarioTomado(List<Agendamento> agendamentos, Agendamento alvo) {
+        for (Agendamento outro : agendamentos) {
+            if (outro != alvo
+                && Objects.equals(outro.getMedico().getId(), alvo.getMedico().getId())
+                && Objects.equals(outro.getDataHora(), alvo.getDataHora())
+                && outro.getStatus() != StatusAgendamento.CANCELADO
+                && outro.getStatus() != StatusAgendamento.RECUSADO) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Confere se o médico oferece o exame
+    private boolean oferece(Medico medico, Exame exame) {
+        for (Medico existente : medicoRepository.carregar()) {
+            if (Objects.equals(existente.getId(), medico.getId())) {
+                for (Exame oferecido : existente.getExamesOferecidos()) {
+                    if (Objects.equals(oferecido.getId(), exame.getId())) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private List<Agendamento> carregarTodos() {
