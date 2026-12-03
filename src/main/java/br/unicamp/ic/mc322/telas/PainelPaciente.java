@@ -300,6 +300,9 @@ public class PainelPaciente {
         if (medico.getCrm() != null) {
             resumo.append(" | CRM ").append(medico.getCrm());
         }
+        if (medico.getBiografia() != null){
+            resumo.append("\n").append((medico.getBiografia()));
+        }
         if (medico.getEspecialidades() != null && !medico.getEspecialidades().isEmpty()) {
             resumo.append("\nEspecialidades: ").append(nomes(medico.getEspecialidades()));
         }
