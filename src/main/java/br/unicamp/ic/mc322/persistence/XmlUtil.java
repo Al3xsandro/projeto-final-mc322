@@ -1,5 +1,6 @@
 package br.unicamp.ic.mc322.persistence;
 
+import br.unicamp.ic.mc322.exception.PersistenciaException;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -29,7 +30,7 @@ final class XmlUtil {
             doc.appendChild(doc.createElement(raiz));
             return doc;
         } catch (Exception e) {
-            throw new RuntimeException("Falha ao criar o XML.", e);
+            throw new PersistenciaException("Falha ao criar o XML.", e);
         }
     }
 
@@ -40,7 +41,7 @@ final class XmlUtil {
             }
             return DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(arquivo.toFile());
         } catch (Exception e) {
-            throw new RuntimeException("Falha ao ler " + arquivo + ".", e);
+            throw new PersistenciaException("Falha ao ler " + arquivo + ".", e);
         }
     }
 
@@ -54,7 +55,7 @@ final class XmlUtil {
             transformer.setOutputProperty(OutputKeys.ENCODING, "UTF-8");
             transformer.transform(new DOMSource(doc), new StreamResult(arquivo.toFile()));
         } catch (Exception e) {
-            throw new RuntimeException("Falha ao salvar " + arquivo + ".", e);
+            throw new PersistenciaException("Falha ao salvar " + arquivo + ".", e);
         }
     }
 
