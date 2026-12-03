@@ -22,6 +22,11 @@ public class Paciente extends Usuario {
         this.historico = new ArrayList<>();
     }
 
+    @Override
+    public String getLogin() {
+        return getEmail();
+    }
+
     public LocalDate getDataNascimento() {
         return dataNascimento;
     }

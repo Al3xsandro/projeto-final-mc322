@@ -22,6 +22,8 @@ public abstract class Usuario {
         this.telefone = telefone;
         this.dataCadastro = dataCadastro;
     }
+    /** CRM para médico, e-mail para paciente. */
+    public abstract String getLogin();
 
     public String getId() {
         return id;
