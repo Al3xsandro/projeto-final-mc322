@@ -4,8 +4,6 @@ import br.unicamp.ic.mc322.model.Agendamento;
 import br.unicamp.ic.mc322.model.Exame;
 import br.unicamp.ic.mc322.model.Medico;
 import br.unicamp.ic.mc322.model.Paciente;
-import br.unicamp.ic.mc322.model.enums.StatusAgendamento;
-import br.unicamp.ic.mc322.model.enums.TipoAgendamento;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
@@ -41,10 +39,8 @@ public class AgendamentoRepository {
             agendamento.setMedico(medicosPorId.get(XmlUtil.texto(ea, "medicoId")));
             agendamento.setPaciente(pacientesPorId.get(XmlUtil.texto(ea, "pacienteId")));
 
-            String tipo = XmlUtil.texto(ea, "tipo");
-            agendamento.setTipo(tipo == null ? null : TipoAgendamento.valueOf(tipo));
-            String status = XmlUtil.texto(ea, "status");
-            agendamento.setStatus(status == null ? null : StatusAgendamento.valueOf(status));
+            agendamento.setTipo(XmlUtil.tipoAgendamento(XmlUtil.texto(ea, "tipo")));
+            agendamento.setStatus(XmlUtil.statusAgendamento(XmlUtil.texto(ea, "status")));
             agendamento.setDataHora(XmlUtil.dataHora(XmlUtil.texto(ea, "dataHora")));
             agendamento.setDataSolicitacao(XmlUtil.dataHora(XmlUtil.texto(ea, "dataSolicitacao")));
 

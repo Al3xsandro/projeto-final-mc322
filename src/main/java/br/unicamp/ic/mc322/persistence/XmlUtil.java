@@ -1,6 +1,8 @@
 package br.unicamp.ic.mc322.persistence;
 
 import br.unicamp.ic.mc322.exception.PersistenciaException;
+import br.unicamp.ic.mc322.model.enums.StatusAgendamento;
+import br.unicamp.ic.mc322.model.enums.TipoAgendamento;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -13,6 +15,7 @@ import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -123,5 +126,29 @@ final class XmlUtil {
 
     static boolean logico(String valor) {
         return valor != null && Boolean.parseBoolean(valor);
+    }
+
+    static TipoAgendamento tipoAgendamento(String valor) {
+        try {
+            return valor == null ? null : TipoAgendamento.valueOf(valor);
+        } catch (IllegalArgumentException e) {
+            throw new PersistenciaException("Tipo de agendamento inválido no arquivo: " + valor, e);
+        }
+    }
+
+    static StatusAgendamento statusAgendamento(String valor) {
+        try {
+            return valor == null ? null : StatusAgendamento.valueOf(valor);
+        } catch (IllegalArgumentException e) {
+            throw new PersistenciaException("Status de agendamento inválido no arquivo: " + valor, e);
+        }
+    }
+
+    static DayOfWeek diaDaSemana(String valor) {
+        try {
+            return valor == null ? null : DayOfWeek.valueOf(valor);
+        } catch (IllegalArgumentException e) {
+            throw new PersistenciaException("Dia da semana inválido no arquivo: " + valor, e);
+        }
     }
 }
