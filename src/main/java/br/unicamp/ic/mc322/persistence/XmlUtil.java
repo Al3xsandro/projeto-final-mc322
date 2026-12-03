@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -97,15 +98,27 @@ final class XmlUtil {
     }
 
     static LocalDate data(String valor) {
-        return valor == null ? null : LocalDate.parse(valor);
+        try {
+            return valor == null ? null : LocalDate.parse(valor);
+        } catch (DateTimeParseException e) {
+            throw new PersistenciaException("Data inválida no arquivo: " + valor, e);
+        }
     }
 
     static LocalDateTime dataHora(String valor) {
-        return valor == null ? null : LocalDateTime.parse(valor);
+        try {
+            return valor == null ? null : LocalDateTime.parse(valor);
+        } catch (DateTimeParseException e) {
+            throw new PersistenciaException("Data/hora inválida no arquivo: " + valor, e);
+        }
     }
 
     static LocalTime hora(String valor) {
-        return valor == null ? null : LocalTime.parse(valor);
+        try {
+            return valor == null ? null : LocalTime.parse(valor);
+        } catch (DateTimeParseException e) {
+            throw new PersistenciaException("Hora inválida no arquivo: " + valor, e);
+        }
     }
 
     static boolean logico(String valor) {
