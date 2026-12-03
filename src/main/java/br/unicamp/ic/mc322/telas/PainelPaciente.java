@@ -5,6 +5,7 @@ import br.unicamp.ic.mc322.model.Atendimento;
 import br.unicamp.ic.mc322.model.Exame;
 import br.unicamp.ic.mc322.model.Medico;
 import br.unicamp.ic.mc322.model.Paciente;
+import br.unicamp.ic.mc322.model.enums.StatusAgendamento;
 import br.unicamp.ic.mc322.model.enums.TipoAgendamento;
 import br.unicamp.ic.mc322.strategy.BuscaPorDisponibilidade;
 import br.unicamp.ic.mc322.strategy.BuscaPorEspecialidade;
