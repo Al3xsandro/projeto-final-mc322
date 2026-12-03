@@ -100,6 +100,22 @@ public class AgendamentoService {
         return proximos;
     }
 
+    public List<Agendamento> listarConfirmados(Medico medico) {
+        List<Agendamento> confirmados = new ArrayList<>();
+        if (medico == null) {
+            return confirmados;
+        }
+        
+        for (Agendamento agendamento : carregarTodos()) {
+            if (Objects.equals(agendamento.getMedico().getId(), medico.getId()) && agendamento.getStatus() == StatusAgendamento.CONFIRMADO) {
+                confirmados.add(agendamento);
+            }
+        }
+        
+        confirmados.sort(Comparator.comparing(Agendamento::getDataHora, Comparator.nullsLast(Comparator.naturalOrder())));
+        return confirmados;
+    }
+
     private Agendamento solicitar(Paciente paciente, Medico medico, TipoAgendamento tipo, Exame exame, LocalDateTime dataHora) {
         
         if (paciente == null || medico == null || dataHora == null) {

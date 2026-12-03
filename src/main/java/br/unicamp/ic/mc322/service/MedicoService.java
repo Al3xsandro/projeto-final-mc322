@@ -4,6 +4,7 @@ import br.unicamp.ic.mc322.model.Especialidade;
 import br.unicamp.ic.mc322.model.Exame;
 import br.unicamp.ic.mc322.model.Medico;
 import br.unicamp.ic.mc322.persistence.MedicoRepository;
+import br.unicamp.ic.mc322.exception.AgendamentoException;
 
 import java.util.List;
 import java.util.Objects;
@@ -20,11 +21,23 @@ public class MedicoService {
         if (medico == null) {
             return;
         }
+        if (vazio(medico.getNome()) || vazio(medico.getEmail()) || vazio(medico.getCrm())) {
+            throw new AgendamentoException("Preencha nome, e-mail e CRM.");
+        }
+
         List<Medico> medicos = medicoRepository.carregar();
         Medico existente = encontrar(medicos, medico.getId());
+        
         if (existente == null) {
             return;
         }
+        
+        for (Medico outro : medicos) {
+            if (outro != existente && medico.getCrm().equalsIgnoreCase(outro.getCrm())) {
+                throw new AgendamentoException("CRM já cadastrado.");
+            }
+        }
+        
         existente.setNome(medico.getNome());
         existente.setEmail(medico.getEmail());
         existente.setSenha(medico.getSenha());
@@ -32,6 +45,11 @@ public class MedicoService {
         existente.setCrm(medico.getCrm());
         existente.setBiografia(medico.getBiografia());
         medicoRepository.salvar(medicos);
+        
+    }
+
+    private static boolean vazio(String valor) {
+        return valor == null || valor.isBlank();
     }
 
     public void adicionarEspecialidade(Medico medico, Especialidade especialidade) {

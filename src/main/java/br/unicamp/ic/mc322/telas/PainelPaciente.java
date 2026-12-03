@@ -26,6 +26,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.util.StringConverter;
+import javafx.scene.layout.Priority;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -253,7 +254,7 @@ public class PainelPaciente {
             proximos.getChildren().add(new Label("Nenhum agendamento próximo."));
         }
         for (Agendamento agendamento : listaProximos) {
-            proximos.getChildren().add(itemAgendamento(agendamento));
+            proximos.getChildren().add(itemProximo(agendamento));
         }
 
         List<Agendamento> listaHistorico = Navegacao.pacienteService().listarHistorico(paciente);
@@ -276,6 +277,33 @@ public class PainelPaciente {
             }
         }
         return null;
+    }
+
+    private HBox itemProximo(Agendamento agendamento) {
+        Label texto = new Label(descrever(agendamento));
+        texto.setWrapText(true);
+        HBox.setHgrow(texto, Priority.ALWAYS);
+
+        Button cancelar = new Button("Cancelar");
+        cancelar.setOnAction(e -> {
+            try {
+                Navegacao.agendamentoService().cancelarPeloPaciente(agendamento.getId());
+                mensagem.setStyle("-fx-text-fill: #1a7f37;");
+                mensagem.setText("Agendamento cancelado.");
+                horariosDisponiveis.getChildren().clear();
+                atualizarAgendamentos();
+            } catch (RuntimeException ex) {
+                mensagem.setStyle("-fx-text-fill: #b00020;");
+                mensagem.setText(ex.getMessage());
+            }
+        });
+
+        HBox linha = new HBox(10, texto, cancelar);
+        linha.setAlignment(Pos.CENTER_LEFT);
+        linha.setPadding(new Insets(6));
+        linha.setStyle("-fx-background-color: white; -fx-background-radius: 6;");
+        
+        return linha;
     }
 
     private static Label itemAgendamento(Agendamento agendamento) {
