@@ -16,6 +16,7 @@ import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -39,7 +40,10 @@ public class PainelMedico {
         HBox colunas = new HBox(20, colunaAgenda(), colunaPendencias());
         colunas.setPadding(new Insets(20));
         colunas.setAlignment(Pos.TOP_LEFT);
-        root.setCenter(colunas);
+        ScrollPane rolagem = new ScrollPane(colunas);
+        rolagem.setFitToWidth(true);
+        rolagem.setStyle("-fx-background: #eef2f7; -fx-background-color: transparent;");
+        root.setCenter(rolagem);
         root.setBottom(rodape());
         return root;
     }
