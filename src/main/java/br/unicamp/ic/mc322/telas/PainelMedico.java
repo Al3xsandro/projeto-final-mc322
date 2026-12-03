@@ -64,6 +64,7 @@ public class PainelMedico {
     private VBox colunaAgenda() {
         Label titulo = titulo("Agenda");
 
+        Label erro = erro();
         VBox horarios = new VBox(6);
         List<HorarioDisponivel> lista = Navegacao.agendaService().listarHorariosDisponiveis(medico);
         if (lista.isEmpty()) {
@@ -73,8 +74,12 @@ public class PainelMedico {
             Label descricao = new Label(descrever(horario));
             Button remover = new Button("Remover");
             remover.setOnAction(e -> {
-                Navegacao.agendaService().removerHorarioDisponivel(medico, horario.getId());
-                recarregar();
+                try {
+                    Navegacao.agendaService().removerHorarioDisponivel(medico, horario.getId());
+                    recarregar();
+                } catch (RuntimeException ex) {
+                    erro.setText(ex.getMessage());
+                }
             });
             HBox linha = new HBox(10, descricao, remover);
             linha.setAlignment(Pos.CENTER_LEFT);
@@ -87,7 +92,6 @@ public class PainelMedico {
         ComboBox<LocalTime> inicio = comboHorario("Início");
         ComboBox<LocalTime> fim = comboHorario("Fim");
 
-        Label erro = erro();
         Button adicionar = new Button("Adicionar horário");
         adicionar.setOnAction(e -> {
             try {
@@ -129,6 +133,7 @@ public class PainelMedico {
     private VBox colunaPendencias() {
         Label titulo = titulo("Solicitações pendentes");
         VBox lista = new VBox(8);
+        Label erro = erro();
 
         List<Agendamento> pendencias = Navegacao.agendamentoService().listarSolicitacoesPendentes(medico);
         if (pendencias.isEmpty()) {
@@ -139,13 +144,21 @@ public class PainelMedico {
             descricao.setWrapText(true);
             Button confirmar = new Button("Confirmar");
             confirmar.setOnAction(e -> {
-                Navegacao.agendamentoService().confirmarAgendamento(agendamento.getId());
-                recarregar();
+                try {
+                    Navegacao.agendamentoService().confirmarAgendamento(agendamento.getId());
+                    recarregar();
+                } catch (RuntimeException ex) {
+                    erro.setText(ex.getMessage());
+                }
             });
             Button recusar = new Button("Recusar");
             recusar.setOnAction(e -> {
-                Navegacao.agendamentoService().recusarAgendamento(agendamento.getId());
-                recarregar();
+                try {
+                    Navegacao.agendamentoService().recusarAgendamento(agendamento.getId());
+                    recarregar();
+                } catch (RuntimeException ex) {
+                    erro.setText(ex.getMessage());
+                }
             });
 
             VBox item = new VBox(6, descricao, new HBox(8, confirmar, recusar));
@@ -154,7 +167,7 @@ public class PainelMedico {
             lista.getChildren().add(item);
         }
 
-        VBox coluna = new VBox(10, titulo, lista);
+        VBox coluna = new VBox(10, titulo, lista, erro);
         coluna.setPrefWidth(440);
         return coluna;
     }
