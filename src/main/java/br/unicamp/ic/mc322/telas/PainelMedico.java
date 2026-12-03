@@ -217,7 +217,19 @@ public class PainelMedico {
             confirmados.getChildren().add(item);
         }
 
-        VBox coluna = new VBox(10, titulo, lista, erro, tituloConfirmados, confirmados);
+        VBox historico = new VBox(6);
+        try {
+            for (Agendamento agendamento : Navegacao.agendaService().listarHistoricoAtendimentos(medico)) {
+                Label item = new Label(descrever(agendamento) + " | " + agendamento.getStatus().name());
+                item.setWrapText(true);
+                historico.getChildren().add(item);
+            }
+        } catch (RuntimeException ex) {
+            erro.setText(ex.getMessage());
+        }
+
+        VBox coluna = new VBox(10, titulo, lista, erro, tituloConfirmados, confirmados,
+                titulo("Histórico de atendimentos"), historico);
         coluna.setPrefWidth(440);
         return coluna;
     }
