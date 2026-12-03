@@ -126,6 +126,17 @@ class AgendamentoServiceTest extends TesteComDados {
     }
 
     @Test
+    void registraRealizacaoDeAgendamentoConfirmado() {
+        Agendamento agendamento = agendamentoService.solicitarConsulta(paciente, medico, amanha());
+        agendamentoService.confirmarAgendamento(agendamento.getId());
+
+        agendamentoService.registrarRealizacao(agendamento.getId());
+
+        assertFalse(contem(agendamentoService.listarAgendamentosConfirmados(medico), agendamento));
+        assertFalse(contem(agendamentoService.listarProximosAgendamentos(paciente), agendamento));
+    }
+    
+    @Test
     void rejeitaAgendamentoSemData() {
         assertThrows(AgendamentoException.class,
                 () -> agendamentoService.solicitarConsulta(paciente, medico, null));

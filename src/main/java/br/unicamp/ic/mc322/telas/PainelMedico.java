@@ -188,6 +188,15 @@ public class PainelMedico {
         for (Agendamento agendamento : listaConfirmados) {
             Label descricao = new Label(descrever(agendamento));
             descricao.setWrapText(true);
+            Button realizado = new Button("Registrar realização");
+            realizado.setOnAction(e -> {
+                try {
+                    Navegacao.agendamentoService().registrarRealizacao(agendamento.getId());
+                    recarregar();
+                } catch (RuntimeException ex) {
+                    erro.setText(ex.getMessage());
+                }
+            });
             Button cancelar = new Button("Cancelar");
             cancelar.setOnAction(e -> {
                 try {
@@ -198,7 +207,7 @@ public class PainelMedico {
                 }
             });
 
-            VBox item = new VBox(6, descricao, new HBox(8, cancelar));
+            VBox item = new VBox(6, descricao, new HBox(8, realizado, cancelar));
             item.setPadding(new Insets(8));
             item.setStyle("-fx-background-color: white; -fx-background-radius: 6;");
             confirmados.getChildren().add(item);
