@@ -21,8 +21,7 @@ public class AuthService {
 
     public Medico autenticarMedico(String crm, String senha) {
         for (Medico medico : medicoRepository.carregar()) {
-            if (medico.getCrm() != null && medico.getCrm().equalsIgnoreCase(crm)
-                    && medico.getSenha() != null && medico.getSenha().equals(senha)) {
+            if (medico.autenticar(crm, senha)) {
                 return medico;
             }
         }
@@ -31,8 +30,7 @@ public class AuthService {
 
     public Paciente autenticarPaciente(String email, String senha) {
         for (Paciente paciente : pacienteRepository.carregar()) {
-            if (paciente.getEmail() != null && paciente.getEmail().equalsIgnoreCase(email)
-                    && paciente.getSenha() != null && paciente.getSenha().equals(senha)) {
+            if (paciente.autenticar(email, senha)) {
                 return paciente;
             }
         }

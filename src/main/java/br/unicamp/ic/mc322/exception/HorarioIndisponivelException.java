@@ -1,12 +1,12 @@
 package br.unicamp.ic.mc322.exception;
 
-public class HorarioIndisponivelException extends RuntimeException {
+public class HorarioIndisponivelException extends AgendamentoException {
 
-    public HorarioIndisponivelException(String message) {
-        super(message);
+    public HorarioIndisponivelException(String mensagem) {
+        super(mensagem);
     }
 
-    public HorarioIndisponivelException(String message, Throwable cause) {
-        super(message, cause);
+    public HorarioIndisponivelException(String mensagem, Throwable causa) {
+        super(mensagem, causa);
     }
 }

@@ -18,12 +18,17 @@ public class Medico extends Usuario {
     }
 
     public Medico(String id, String nome, String email, String senha, String telefone,
-                  LocalDate dataCadastro, String crm, String biografia) {
+                LocalDate dataCadastro, String crm, String biografia) {
         super(id, nome, email, senha, telefone, dataCadastro);
         this.crm = crm;
         this.biografia = biografia;
         this.especialidades = new ArrayList<>();
         this.examesOferecidos = new ArrayList<>();
+    }
+
+    @Override
+    public String getLogin() {
+        return crm;
     }
 
     public String getCrm() {

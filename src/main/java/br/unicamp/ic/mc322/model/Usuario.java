@@ -22,6 +22,14 @@ public abstract class Usuario {
         this.telefone = telefone;
         this.dataCadastro = dataCadastro;
     }
+    /** CRM para médico, e-mail para paciente. */
+    public abstract String getLogin();
+
+    /** O login é comparado sem diferenciar maiúsculas; a senha, exatamente. */
+    public boolean autenticar(String login, String senha) {
+        return getLogin() != null && getLogin().equalsIgnoreCase(login)
+                && this.senha != null && this.senha.equals(senha);
+    }
 
     public String getId() {
         return id;

@@ -1,5 +1,6 @@
 package br.unicamp.ic.mc322.service;
 
+import br.unicamp.ic.mc322.exception.UsuarioNaoEncontradoException;
 import br.unicamp.ic.mc322.model.Agenda;
 import br.unicamp.ic.mc322.model.Agendamento;
 import br.unicamp.ic.mc322.model.HorarioDisponivel;
@@ -34,7 +35,7 @@ public class AgendaService {
         List<Medico> medicos = medicoRepository.carregar();
         Medico existente = encontrar(medicos, medico.getId());
         if (existente == null) {
-            return;
+            throw new UsuarioNaoEncontradoException("Médico não encontrado.");
         }
         if (existente.getAgenda() == null) {
             existente.setAgenda(new Agenda(existente));
@@ -52,7 +53,10 @@ public class AgendaService {
         }
         List<Medico> medicos = medicoRepository.carregar();
         Medico existente = encontrar(medicos, medico.getId());
-        if (existente == null || existente.getAgenda() == null) {
+        if (existente == null) {
+            throw new UsuarioNaoEncontradoException("Médico não encontrado.");
+        }
+        if (existente.getAgenda() == null) {
             return;
         }
         existente.getAgenda().getHorariosDisponiveis()

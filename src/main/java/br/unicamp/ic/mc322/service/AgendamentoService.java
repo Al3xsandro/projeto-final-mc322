@@ -17,11 +17,13 @@ import br.unicamp.ic.mc322.model.enums.TipoAgendamento;
 import br.unicamp.ic.mc322.persistence.AgendamentoRepository;
 import br.unicamp.ic.mc322.persistence.MedicoRepository;
 import br.unicamp.ic.mc322.persistence.PacienteRepository;
+import br.unicamp.ic.mc322.exception.HorarioIndisponivelException;
 
 public class AgendamentoService {
 
     private final AgendamentoRepository agendamentoRepository = new AgendamentoRepository();
     private final MedicoRepository medicoRepository = new MedicoRepository();
+    private final AgendaService agendaService = new AgendaService();
     private final PacienteRepository pacienteRepository = new PacienteRepository();
 
     public AgendamentoService() {
@@ -92,6 +94,12 @@ public class AgendamentoService {
             Exame exame, LocalDateTime dataHora) {
         if (paciente == null || medico == null || dataHora == null) {
             throw new AgendamentoException("Dados do agendamento incompletos.");
+        }
+        // Reaproveita a mesma regra que a tela usa para mostrar os horários livres, que é:
+        // Dentro da agenda medica vejo se tem ou não agendamento ativo.
+        List<LocalDateTime> livres = agendaService.listarHorariosDisponiveis(medico, dataHora.toLocalDate());
+        if (!livres.contains(dataHora)){
+            throw new HorarioIndisponivelException("Este horário não está disponível para o médico.");
         }
         Agendamento agendamento = new Agendamento(
                 UUID.randomUUID().toString(),

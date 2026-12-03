@@ -6,6 +6,11 @@ import br.unicamp.ic.mc322.model.Exame;
 import br.unicamp.ic.mc322.model.Medico;
 import br.unicamp.ic.mc322.model.Paciente;
 import br.unicamp.ic.mc322.model.enums.TipoAgendamento;
+import br.unicamp.ic.mc322.strategy.BuscaPorDisponibilidade;
+import br.unicamp.ic.mc322.strategy.BuscaPorEspecialidade;
+import br.unicamp.ic.mc322.strategy.BuscaPorExame;
+import br.unicamp.ic.mc322.strategy.BuscaPorNome;
+import br.unicamp.ic.mc322.strategy.BuscaStrategy;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
@@ -85,13 +90,13 @@ public class PainelPaciente {
         termo.setMaxWidth(470);
 
         Button porNome = new Button("Buscar por nome");
-        porNome.setOnAction(e -> pesquisar(Navegacao.busca().buscarPorNome(termo.getText()), null));
+        porNome.setOnAction(e -> pesquisar(new BuscaPorNome(termo.getText()), null));
 
         Button porEspecialidade = new Button("Buscar por especialidade");
-        porEspecialidade.setOnAction(e -> pesquisar(Navegacao.busca().buscarPorEspecialidade(termo.getText()), null));
+        porEspecialidade.setOnAction(e -> pesquisar(new BuscaPorEspecialidade(termo.getText()), null));
 
         Button porExame = new Button("Buscar por exame");
-        porExame.setOnAction(e -> pesquisar(Navegacao.busca().buscarPorExame(termo.getText()), termo.getText().trim()));
+        porExame.setOnAction(e -> pesquisar(new BuscaPorExame(termo.getText()), termo.getText().trim()));
 
         HBox botoes = new HBox(8, porNome, porEspecialidade, porExame);
         botoes.setAlignment(Pos.CENTER_LEFT);
@@ -100,8 +105,7 @@ public class PainelPaciente {
         dia.getItems().addAll(DayOfWeek.values());
         dia.setPromptText("Dia da semana");
         Button porDisponibilidade = new Button("Buscar por disponibilidade");
-        porDisponibilidade.setOnAction(e ->
-                pesquisar(Navegacao.busca().buscarPorDisponibilidade(dia.getValue()), null));
+        porDisponibilidade.setOnAction(e -> pesquisar(new BuscaPorDisponibilidade(dia.getValue()), null));
         HBox disponibilidade = new HBox(8, dia, porDisponibilidade);
         disponibilidade.setAlignment(Pos.CENTER_LEFT);
 
@@ -161,8 +165,16 @@ public class PainelPaciente {
         return rodape;
     }
 
-    private void pesquisar(List<Medico> medicos, String termoExame) {
+    private void pesquisar(BuscaStrategy estrategia, String termoExame) {
         resultados.getChildren().clear();
+        List<Medico> medicos;
+        try {
+            medicos = Navegacao.busca().buscar(estrategia);
+        } catch (RuntimeException ex) {
+            mensagem.setStyle("-fx-text-fill: #b00020;");
+            mensagem.setText(ex.getMessage());
+            return;
+        }
         mensagem.setStyle("-fx-text-fill: #333333;");
         mensagem.setText(medicos.size() + " médico(s) encontrado(s).");
         if (medicos.isEmpty()) {

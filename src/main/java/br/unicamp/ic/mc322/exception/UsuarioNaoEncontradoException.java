@@ -1,12 +1,12 @@
 package br.unicamp.ic.mc322.exception;
 
-public class UsuarioNaoEncontradoException extends RuntimeException {
+public class UsuarioNaoEncontradoException extends AgendamentoException {
 
-    public UsuarioNaoEncontradoException(String message) {
-        super(message);
+    public UsuarioNaoEncontradoException(String mensagem) {
+        super(mensagem);
     }
 
-    public UsuarioNaoEncontradoException(String message, Throwable cause) {
-        super(message, cause);
+    public UsuarioNaoEncontradoException(String mensagem, Throwable causa) {
+        super(mensagem, causa);
     }
 }

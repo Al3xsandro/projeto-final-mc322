@@ -2,7 +2,9 @@ package br.unicamp.ic.mc322.service;
 
 import br.unicamp.ic.mc322.TesteComDados;
 import br.unicamp.ic.mc322.exception.AgendamentoException;
+import br.unicamp.ic.mc322.exception.HorarioIndisponivelException;
 import br.unicamp.ic.mc322.model.Agendamento;
+import br.unicamp.ic.mc322.model.HorarioDisponivel;
 import br.unicamp.ic.mc322.model.Exame;
 import br.unicamp.ic.mc322.model.Medico;
 import br.unicamp.ic.mc322.model.Paciente;
@@ -10,6 +12,7 @@ import br.unicamp.ic.mc322.model.enums.StatusAgendamento;
 import br.unicamp.ic.mc322.model.enums.TipoAgendamento;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import java.time.LocalTime;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -20,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.function.Executable;
 
 class AgendamentoServiceTest extends TesteComDados {
 
@@ -43,6 +47,9 @@ class AgendamentoServiceTest extends TesteComDados {
 
         paciente = authService.autenticarPaciente(novoPaciente.getEmail(), "senha");
         medico = authService.autenticarMedico(novoMedico.getCrm(), "senha");
+
+        // Suponho que o médico precisa atender amanhã, para isso já deixo a agenda disponível
+        new AgendaService().adicionarHorarioDisponivel(medico, new HorarioDisponivel(null, amanha().getDayOfWeek(), LocalTime.of(8, 0), LocalTime.of(12,0), true));
     }
 
     @Test
@@ -86,6 +93,25 @@ class AgendamentoServiceTest extends TesteComDados {
         assertEquals("Hemograma", salvo.getExame().getNome());
     }
 
+        @Test
+    void rejeitaHorarioJaOcupado() {
+        agendamentoService.solicitarConsulta(paciente, medico, amanha());
+
+        Executable marcarDeNovoNoMesmoHorario =
+                () -> agendamentoService.solicitarConsulta(paciente, medico, amanha());
+
+        assertThrows(HorarioIndisponivelException.class, marcarDeNovoNoMesmoHorario);
+    }
+
+    @Test
+    void rejeitaHorarioForaDaAgenda() {
+        LocalDateTime noite = amanha().withHour(22);
+
+        Executable marcarAsDezDaNoite =
+                () -> agendamentoService.solicitarConsulta(paciente, medico, noite);
+
+        assertThrows(HorarioIndisponivelException.class, marcarAsDezDaNoite);
+    }
     @Test
     void rejeitaAgendamentoSemData() {
         assertThrows(AgendamentoException.class,

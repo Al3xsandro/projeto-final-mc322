@@ -1,6 +1,7 @@
 package br.unicamp.ic.mc322.service;
 
 import br.unicamp.ic.mc322.TesteComDados;
+import br.unicamp.ic.mc322.exception.UsuarioNaoEncontradoException;
 import br.unicamp.ic.mc322.model.HorarioDisponivel;
 import br.unicamp.ic.mc322.model.Medico;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,6 +17,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AgendaServiceTest extends TesteComDados {
@@ -62,5 +64,14 @@ class AgendaServiceTest extends TesteComDados {
         assertEquals(4, horarios.size());
         assertTrue(horarios.contains(proximaSegunda.atTime(8, 0)));
         assertTrue(horarios.contains(proximaSegunda.atTime(9, 30)));
+    }
+
+    @Test
+    void falhaAoRemoverHorarioDeMedicoInexistente() {
+        Medico fantasma = new Medico();
+        fantasma.setId("id-que-nao-existe");
+
+        assertThrows(UsuarioNaoEncontradoException.class,
+                () -> agendaService.removerHorarioDisponivel(fantasma, "qualquer-id"));
     }
 }

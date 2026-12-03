@@ -1,7 +1,6 @@
 package br.unicamp.ic.mc322.persistence;
 
 import java.nio.file.Path;
-import java.time.DayOfWeek;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -66,10 +65,9 @@ public class MedicoRepository {
                 Element containerHorarios = XmlUtil.filho(elementAgenda, "horarios");
                 if (containerHorarios != null) {
                     for (Element e : XmlUtil.filhos(containerHorarios, "horario")) {
-                        String dia = XmlUtil.texto(e, "diaDaSemana");
                         agenda.getHorariosDisponiveis().add(new HorarioDisponivel(
                                 XmlUtil.texto(e, "id"),
-                                dia == null ? null : DayOfWeek.valueOf(dia),
+                                XmlUtil.diaDaSemana(XmlUtil.texto(e, "diaDaSemana")),
                                 XmlUtil.hora(XmlUtil.texto(e, "horaInicio")),
                                 XmlUtil.hora(XmlUtil.texto(e, "horaFim")),
                                 XmlUtil.logico(XmlUtil.texto(e, "disponivel"))));

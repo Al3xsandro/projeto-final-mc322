@@ -1,12 +1,12 @@
 package br.unicamp.ic.mc322.exception;
 
-public class AutenticacaoException extends RuntimeException {
+public class AutenticacaoException extends AgendamentoException {
 
-    public AutenticacaoException(String message) {
-        super(message);
+    public AutenticacaoException(String mensagem) {
+        super(mensagem);
     }
 
-    public AutenticacaoException(String message, Throwable cause) {
-        super(message, cause);
+    public AutenticacaoException(String mensagem, Throwable causa) {
+        super(mensagem, causa);
     }
 }
