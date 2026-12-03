@@ -67,7 +67,7 @@ public class PainelMedico {
 
         Label erro = erro();
         VBox horarios = new VBox(6);
-                List<HorarioDisponivel> lista = new ArrayList<>();
+        List<HorarioDisponivel> lista = new ArrayList<>();
         try {
             lista = Navegacao.agendaService().listarHorariosDisponiveis(medico);
         } catch (RuntimeException ex) {
@@ -141,7 +141,7 @@ public class PainelMedico {
         VBox lista = new VBox(8);
         Label erro = erro();
 
-                List<Agendamento> pendencias = new ArrayList<>();
+        List<Agendamento> pendencias = new ArrayList<>();
         try {
             pendencias = Navegacao.agendamentoService().listarSolicitacoesPendentes(medico);
         } catch (RuntimeException ex) {

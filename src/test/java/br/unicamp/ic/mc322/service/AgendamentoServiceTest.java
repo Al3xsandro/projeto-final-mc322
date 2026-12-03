@@ -135,7 +135,7 @@ class AgendamentoServiceTest extends TesteComDados {
         assertFalse(contem(agendamentoService.listarAgendamentosConfirmados(medico), agendamento));
         assertFalse(contem(agendamentoService.listarProximosAgendamentos(paciente), agendamento));
     }
-    
+
     @Test
     void rejeitaAgendamentoSemData() {
         assertThrows(AgendamentoException.class,

@@ -247,7 +247,7 @@ public class PainelPaciente {
         }
     }
 
-        private void atualizarAgendamentos() {
+    private void atualizarAgendamentos() {
         proximos.getChildren().clear();
         historico.getChildren().clear();
 
