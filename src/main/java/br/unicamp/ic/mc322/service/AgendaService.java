@@ -91,7 +91,7 @@ public class AgendaService {
             LocalDateTime inicio = data.atTime(janela.getHoraInicio());
             LocalDateTime fim = data.atTime(janela.getHoraFim());
             for (LocalDateTime slot = inicio; slot.isBefore(fim); slot = slot.plusMinutes(30)) {
-                if (slot.isAfter(agora) && !ocupado(agendamentos, medico, slot)) {
+                if (slot.isAfter(agora) && !ocupado(agendamentos, medico, slot) && !horarios.contains(slot)) {
                     horarios.add(slot);
                 }
             }

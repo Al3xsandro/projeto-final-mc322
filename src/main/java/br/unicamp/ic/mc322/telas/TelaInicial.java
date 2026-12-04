@@ -28,7 +28,11 @@ public class TelaInicial {
         Button cadastroPaciente = botao("Cadastrar Paciente");
         cadastroPaciente.setOnAction(e -> Navegacao.irPara(new TelaCadastroPaciente().criar()));
 
-        VBox root = new VBox(12, titulo, subtitulo, loginMedico, loginPaciente, cadastroMedico, cadastroPaciente);
+        Button gerenciar = botao("Gerenciar");
+        gerenciar.setOnAction(e -> Navegacao.irPara(new TelaGerenciar().criar()));
+
+        VBox root = new VBox(12, titulo, subtitulo, loginMedico, loginPaciente, cadastroMedico, cadastroPaciente, gerenciar);
+        
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(40));
         root.setStyle("-fx-background-color: #eef2f7;");

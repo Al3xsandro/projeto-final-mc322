@@ -47,15 +47,17 @@ public class AgendamentoRepository {
             Element elementExame = XmlUtil.filho(ea, "exame");
             if (elementExame != null) {
                 agendamento.setExame(new Exame(
-                        XmlUtil.texto(elementExame, "id"),
-                        XmlUtil.texto(elementExame, "nome"),
-                        XmlUtil.texto(elementExame, "descricao")));
+                    XmlUtil.texto(elementExame, "id"),
+                    XmlUtil.texto(elementExame, "nome"),
+                    XmlUtil.texto(elementExame, "descricao"))
+                );
             }
 
             if (agendamento.getMedico() != null && agendamento.getPaciente() != null) {
                 agendamentos.add(agendamento);
             }
         }
+        
         return agendamentos;
     }
 
@@ -82,6 +84,7 @@ public class AgendamentoRepository {
                 XmlUtil.add(doc, exame, "descricao", agendamento.getExame().getDescricao());
             }
         }
+        
         XmlUtil.salvar(doc, ARQUIVO);
     }
 }

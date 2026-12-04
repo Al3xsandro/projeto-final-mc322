@@ -30,16 +30,14 @@ class AgendaServiceTest extends TesteComDados {
     @BeforeEach
     void prepararMedico() {
         String id = UUID.randomUUID().toString();
-        Medico novoMedico = new Medico(null, "Medico " + id, "med-" + id + "@teste.com",
-                "senha", null, null, "CRM-" + id, null);
+        Medico novoMedico = new Medico(null, "Medico " + id, "med-" + id + "@teste.com", "senha", null, null, "CRM-" + id, null);
         authService.cadastrarMedico(novoMedico);
         medico = authService.autenticarMedico(novoMedico.getCrm(), "senha");
     }
 
     @Test
     void adicionaERemoveHorarioDisponivel() {
-        HorarioDisponivel horario = new HorarioDisponivel(null, DayOfWeek.MONDAY,
-                LocalTime.of(8, 0), LocalTime.of(12, 0), true);
+        HorarioDisponivel horario = new HorarioDisponivel(null, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(12, 0), true);
 
         agendaService.adicionarHorarioDisponivel(medico, horario);
 
@@ -54,8 +52,7 @@ class AgendaServiceTest extends TesteComDados {
 
     @Test
     void listaHorariosDoDiaComBaseNaAgendaDoMedico() {
-        HorarioDisponivel horario = new HorarioDisponivel(null, DayOfWeek.MONDAY,
-                LocalTime.of(8, 0), LocalTime.of(10, 0), true);
+        HorarioDisponivel horario = new HorarioDisponivel(null, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), true);
         agendaService.adicionarHorarioDisponivel(medico, horario);
 
         LocalDate proximaSegunda = LocalDate.now().with(TemporalAdjusters.next(DayOfWeek.MONDAY));
@@ -67,11 +64,21 @@ class AgendaServiceTest extends TesteComDados {
     }
 
     @Test
+    void naoRepeteHorarioQuandoAsJanelasSeSobrepoem() {
+        agendaService.adicionarHorarioDisponivel(medico, new HorarioDisponivel(null, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), true));
+        agendaService.adicionarHorarioDisponivel(medico, new HorarioDisponivel(null, DayOfWeek.MONDAY, LocalTime.of(9, 0), LocalTime.of(11, 0), true));
+
+        LocalDate proximaSegunda = LocalDate.now().with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        List<LocalDateTime> horarios = agendaService.listarHorariosDisponiveis(medico, proximaSegunda);
+
+        assertEquals(6, horarios.size());
+    }
+
+    @Test
     void falhaAoRemoverHorarioDeMedicoInexistente() {
         Medico fantasma = new Medico();
         fantasma.setId("id-que-nao-existe");
 
-        assertThrows(UsuarioNaoEncontradoException.class,
-                () -> agendaService.removerHorarioDisponivel(fantasma, "qualquer-id"));
+        assertThrows(UsuarioNaoEncontradoException.class, () -> agendaService.removerHorarioDisponivel(fantasma, "qualquer-id"));
     }
 }

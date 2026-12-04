@@ -37,10 +37,8 @@ class AgendamentoServiceTest extends TesteComDados {
     void prepararUsuarios() {
         String id = UUID.randomUUID().toString();
 
-        Paciente novoPaciente = new Paciente(null, "Paciente " + id, "pac-" + id + "@teste.com",
-                "senha", null, null, LocalDate.of(1990, 1, 1), "cpf-" + id);
-        Medico novoMedico = new Medico(null, "Medico " + id, "med-" + id + "@teste.com",
-                "senha", null, null, "CRM-" + id, null);
+        Paciente novoPaciente = new Paciente(null, "Paciente " + id, "pac-" + id + "@teste.com", "senha", null, null, LocalDate.of(1990, 1, 1), "cpf-" + id);
+        Medico novoMedico = new Medico(null, "Medico " + id, "med-" + id + "@teste.com", "senha", null, null, "CRM-" + id, null);
 
         authService.cadastrarPaciente(novoPaciente);
         authService.cadastrarMedico(novoMedico);
@@ -84,6 +82,7 @@ class AgendamentoServiceTest extends TesteComDados {
     @Test
     void solicitaExameComDadosDoExame() {
         Exame exame = new Exame("exame-" + UUID.randomUUID(), "Hemograma", "Exame de sangue");
+        new MedicoService().adicionarExame(medico, exame);
 
         Agendamento agendamento = agendamentoService.solicitarExame(paciente, medico, exame, amanha());
 
@@ -93,12 +92,11 @@ class AgendamentoServiceTest extends TesteComDados {
         assertEquals("Hemograma", salvo.getExame().getNome());
     }
 
-        @Test
+    @Test
     void rejeitaHorarioJaOcupado() {
         agendamentoService.solicitarConsulta(paciente, medico, amanha());
 
-        Executable marcarDeNovoNoMesmoHorario =
-                () -> agendamentoService.solicitarConsulta(paciente, medico, amanha());
+        Executable marcarDeNovoNoMesmoHorario = () -> agendamentoService.solicitarConsulta(paciente, medico, amanha());
 
         assertThrows(HorarioIndisponivelException.class, marcarDeNovoNoMesmoHorario);
     }
@@ -107,15 +105,38 @@ class AgendamentoServiceTest extends TesteComDados {
     void rejeitaHorarioForaDaAgenda() {
         LocalDateTime noite = amanha().withHour(22);
 
-        Executable marcarAsDezDaNoite =
-                () -> agendamentoService.solicitarConsulta(paciente, medico, noite);
+        Executable marcarAsDezDaNoite = () -> agendamentoService.solicitarConsulta(paciente, medico, noite);
 
         assertThrows(HorarioIndisponivelException.class, marcarAsDezDaNoite);
     }
     @Test
     void rejeitaAgendamentoSemData() {
-        assertThrows(AgendamentoException.class,
-                () -> agendamentoService.solicitarConsulta(paciente, medico, null));
+        assertThrows(AgendamentoException.class, () -> agendamentoService.solicitarConsulta(paciente, medico, null));
+    }
+
+    @Test
+    void naoConfirmaAgendamentoCancelado() {
+        Agendamento agendamento = agendamentoService.solicitarConsulta(paciente, medico, amanha());
+        agendamentoService.cancelarPeloPaciente(agendamento.getId());
+
+        assertThrows(AgendamentoException.class, () -> agendamentoService.confirmarAgendamento(agendamento.getId()));
+    }
+
+    @Test
+    void rejeitaExameQueOMedicoNaoOferece() {
+        Exame exame = new Exame("exame-" + UUID.randomUUID(), "Hemograma", "Exame de sangue");
+
+        assertThrows(AgendamentoException.class, () -> agendamentoService.solicitarExame(paciente, medico, exame, amanha()));
+    }
+
+    @Test
+    void reabreAgendamentoRecusadoPorEngano() {
+        Agendamento agendamento = agendamentoService.solicitarConsulta(paciente, medico, amanha());
+        agendamentoService.recusarAgendamento(agendamento.getId());
+
+        agendamentoService.reabrirAgendamento(agendamento.getId());
+
+        assertTrue(contem(agendamentoService.listarSolicitacoesPendentes(medico), agendamento));
     }
 
     private static LocalDateTime amanha() {
@@ -128,8 +149,8 @@ class AgendamentoServiceTest extends TesteComDados {
 
     private static Agendamento buscar(java.util.List<Agendamento> agendamentos, Agendamento alvo) {
         return agendamentos.stream()
-                .filter(a -> a.getId().equals(alvo.getId()))
-                .findFirst()
-                .orElseThrow();
+            .filter(a -> a.getId().equals(alvo.getId()))
+            .findFirst()
+            .orElseThrow();
     }
 }

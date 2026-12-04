@@ -20,7 +20,8 @@ public abstract class TesteComDados {
     private static final List<Path> ARQUIVOS = List.of(
             Path.of("data", "pacientes.xml"),
             Path.of("data", "medicos.xml"),
-            Path.of("data", "agendamentos.xml"));
+            Path.of("data", "agendamentos.xml"),
+            Path.of("data", "receitas.xml"));
 
     private final Map<Path, byte[]> backup = new HashMap<>();
 

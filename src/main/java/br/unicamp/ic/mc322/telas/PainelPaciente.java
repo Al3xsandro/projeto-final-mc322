@@ -12,6 +12,9 @@ import br.unicamp.ic.mc322.strategy.BuscaPorEspecialidade;
 import br.unicamp.ic.mc322.strategy.BuscaPorExame;
 import br.unicamp.ic.mc322.strategy.BuscaPorNome;
 import br.unicamp.ic.mc322.strategy.BuscaStrategy;
+import br.unicamp.ic.mc322.model.Medicamento;
+import br.unicamp.ic.mc322.model.Receita;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
@@ -27,6 +30,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.util.StringConverter;
+import javafx.scene.layout.Priority;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -73,8 +77,7 @@ public class PainelPaciente {
         Label nome = new Label(texto(paciente.getNome()));
         nome.setFont(Font.font("System", FontWeight.BOLD, 24));
         nome.setStyle("-fx-text-fill: white;");
-        Label dados = new Label("E-mail: " + texto(paciente.getEmail()) + "   |   CPF: " + texto(paciente.getCpf())
-                + "   |   Telefone: " + texto(paciente.getTelefone()));
+        Label dados = new Label("E-mail: " + texto(paciente.getEmail()) + "   |   CPF: " + texto(paciente.getCpf()) + "   |   Telefone: " + texto(paciente.getTelefone()));
         dados.setStyle("-fx-text-fill: white;");
 
         VBox cabecalho = new VBox(4, nome, dados);
@@ -121,8 +124,7 @@ public class PainelPaciente {
             resultados.getChildren().add(new Label("Use os campos acima para buscar médicos."));
         }
 
-        VBox coluna = new VBox(10, titulo, termo, botoes, disponibilidade, rotuloData, data,
-                instrucao, mensagem, resultados, horariosDisponiveis);
+        VBox coluna = new VBox(10, titulo, termo, botoes, disponibilidade, rotuloData, data, instrucao, mensagem, resultados, horariosDisponiveis);
         coluna.setPrefWidth(500);
         return coluna;
     }
@@ -204,8 +206,7 @@ public class PainelPaciente {
             return;
         }
         List<LocalDateTime> horarios = Navegacao.agendaService().listarHorariosDisponiveis(medico, dia);
-        horariosDisponiveis.getChildren().add(titulo(
-                "Horários de " + texto(medico.getNome()) + " em " + dia.format(FORMATO_DIA)));
+        horariosDisponiveis.getChildren().add(titulo("Horários de " + texto(medico.getNome()) + " em " + dia.format(FORMATO_DIA)));
         if (horarios.isEmpty()) {
             horariosDisponiveis.getChildren().add(new Label("Nenhum horário disponível nesse dia."));
             return;
@@ -254,7 +255,7 @@ public class PainelPaciente {
             proximos.getChildren().add(new Label("Nenhum agendamento próximo."));
         }
         for (Agendamento agendamento : listaProximos) {
-            proximos.getChildren().add(itemAgendamento(agendamento));
+            proximos.getChildren().add(itemProximo(agendamento));
         }
 
         List<Agendamento> listaHistorico = Navegacao.pacienteService().listarHistorico(paciente);
@@ -262,7 +263,7 @@ public class PainelPaciente {
             historico.getChildren().add(new Label("Nenhum atendimento no histórico."));
         }
         for (Agendamento agendamento : listaHistorico) {
-            historico.getChildren().add(itemAgendamento(agendamento));
+            historico.getChildren().add(itemHistorico(agendamento));
         }
     }
 
@@ -279,26 +280,59 @@ public class PainelPaciente {
         return null;
     }
 
-    private VBox itemAgendamento(Agendamento agendamento) {
-        Label item = new Label(descrever(agendamento));
-        item.setWrapText(true);
-        VBox caixa = new VBox(6, item);
-        if (agendamento.getStatus() == StatusAgendamento.CONFIRMADO) {
-            Button cancelar = new Button("Cancelar");
-            cancelar.setOnAction(e -> {
-                try {
-                    Navegacao.agendamentoService().cancelarPeloPaciente(agendamento.getId());
-                    atualizarAgendamentos();
-                } catch (RuntimeException ex) {
-                    mensagem.setStyle("-fx-text-fill: #b00020;");
-                    mensagem.setText(ex.getMessage());
-                }
-            });
-            caixa.getChildren().add(new HBox(8, cancelar));
+    private HBox itemProximo(Agendamento agendamento) {
+        Label texto = new Label(descrever(agendamento));
+        texto.setWrapText(true);
+        HBox.setHgrow(texto, Priority.ALWAYS);
+
+        Button cancelar = new Button("Cancelar");
+        cancelar.setOnAction(e -> {
+            try {
+                Navegacao.agendamentoService().cancelarPeloPaciente(agendamento.getId());
+                mensagem.setStyle("-fx-text-fill: #1a7f37;");
+                mensagem.setText("Agendamento cancelado.");
+                horariosDisponiveis.getChildren().clear();
+                atualizarAgendamentos();
+            } catch (RuntimeException ex) {
+                mensagem.setStyle("-fx-text-fill: #b00020;");
+                mensagem.setText(ex.getMessage());
+            }
+        });
+
+        HBox linha = new HBox(10, texto, cancelar);
+        linha.setAlignment(Pos.CENTER_LEFT);
+        linha.setPadding(new Insets(6));
+        linha.setStyle("-fx-background-color: white; -fx-background-radius: 6;");
+        
+        return linha;
+    }
+
+    private static VBox itemHistorico(Agendamento agendamento) {
+        Label descricao = new Label(descrever(agendamento));
+        descricao.setWrapText(true);
+
+        VBox item = new VBox(4, descricao);
+        item.setPadding(new Insets(6));
+        item.setStyle("-fx-background-color: white; -fx-background-radius: 6;");
+
+        Receita receita = Navegacao.receitaService().buscarPorAgendamento(agendamento.getId());
+        if (receita != null) {
+            Label titulo = new Label("Receita emitida em " + receita.getDataEmissao().format(FORMATO_DIA));
+            titulo.setFont(Font.font("System", FontWeight.BOLD, 12));
+            item.getChildren().add(titulo);
+            for (Medicamento medicamento : receita.getMedicamentos()) {
+                Label linha = new Label("- " + descrever(medicamento));
+                linha.setWrapText(true);
+                item.getChildren().add(linha);
+            }
         }
-        caixa.setPadding(new Insets(8));
-        caixa.setStyle("-fx-background-color: white; -fx-background-radius: 6;");
-        return caixa;
+        return item;
+    }
+
+    private static String descrever(Medicamento medicamento) {
+        String instrucoes = medicamento.getInstrucoes() == null || medicamento.getInstrucoes().isBlank() ? "" : " | Instruções: " + medicamento.getInstrucoes();
+        String sus = medicamento.estaDisponivelNoSus() ? " | Disponível no SUS" : " | Não disponível no SUS";
+        return texto(medicamento.getNome()) + instrucoes + sus;
     }
 
     private static String descrever(Agendamento agendamento) {
